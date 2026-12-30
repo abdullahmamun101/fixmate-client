@@ -46,6 +46,7 @@ export default function CustomerBookingsPage() {
       const response = await fetch(
         `${API_URL}/api/bookings/my-bookings`,
         {
+          cache: "no-store",
           headers: {
             Authorization: `Bearer ${tokenData.token}`,
           },
