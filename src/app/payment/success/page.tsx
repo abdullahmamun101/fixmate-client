@@ -1,9 +1,61 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
+import { authClient } from "@/lib/auth-client";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function PaymentSuccessPage() {
+  const [verifying, setVerifying] = useState(true);
+
+  useEffect(() => {
+    const verifyPayment = async () => {
+      try {
+        const sessionId = new URLSearchParams(window.location.search).get(
+          "session_id"
+        );
+
+        if (!sessionId) {
+          throw new Error("Payment session was not found");
+        }
+
+        const { data: tokenData, error } = await authClient.token();
+
+        if (error || !tokenData?.token) {
+          throw new Error("Please sign in to verify your payment");
+        }
+
+        const response = await fetch(
+          `${API_URL}/api/payments/verify?session_id=${encodeURIComponent(sessionId)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${tokenData.token}`,
+            },
+          }
+        );
+
+        const responseData = await response.json();
+
+        if (!response.ok) {
+          throw new Error(responseData.message || "Payment verification failed");
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Payment verification failed"
+        );
+      } finally {
+        setVerifying(false);
+      }
+    };
+
+    verifyPayment();
+  }, []);
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
@@ -17,6 +69,12 @@ export default function PaymentSuccessPage() {
           Your payment has been completed successfully.
           Thank you for using FixMate!
         </p>
+
+        {verifying && (
+          <p className="mt-3 text-sm text-gray-400">
+            Updating your booking payment status...
+          </p>
+        )}
 
         <Link
           href="/dashboard/customer/bookings"

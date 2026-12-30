@@ -78,6 +78,22 @@ export default function CustomerBookingsPage() {
     loadBookings();
   }, [fetchBookings]);
 
+  useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") {
+        fetchBookings();
+      }
+    };
+
+    window.addEventListener("pageshow", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      window.removeEventListener("pageshow", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [fetchBookings]);
+
   const cancelBooking = async (id: string) => {
     const confirmed = window.confirm(
       "Are you sure you want to cancel this booking?"
