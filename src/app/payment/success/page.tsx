@@ -10,6 +10,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function PaymentSuccessPage() {
   const [verifying, setVerifying] = useState(true);
+  const [verified, setVerified] = useState(false);
 
   useEffect(() => {
     const verifyPayment = async () => {
@@ -42,6 +43,8 @@ export default function PaymentSuccessPage() {
         if (!response.ok) {
           throw new Error(responseData.message || "Payment verification failed");
         }
+
+        setVerified(true);
       } catch (error) {
         toast.error(
           error instanceof Error
@@ -76,12 +79,18 @@ export default function PaymentSuccessPage() {
           </p>
         )}
 
-        <Link
-          href="/dashboard/customer/bookings"
-          className="mt-8 inline-block w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
-        >
-          View My Bookings
-        </Link>
+        {verified ? (
+          <Link
+            href="/dashboard/customer/bookings"
+            className="mt-8 inline-block w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
+          >
+            View My Bookings
+          </Link>
+        ) : (
+          <p className="mt-8 rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-500">
+            {verifying ? "Verifying payment..." : "Payment verification failed"}
+          </p>
+        )}
 
         <Link
           href="/"

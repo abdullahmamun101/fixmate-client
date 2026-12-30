@@ -163,7 +163,21 @@ export default function CustomerBookingsPage() {
 
       const responseData = await response.json();
 
+      if (responseData.alreadyPaid) {
+        await fetchBookings();
+        toast.success("This booking is already paid");
+        return;
+      }
+
       if (!response.ok) {
+        if (
+          responseData.message?.toLowerCase().includes("already paid")
+        ) {
+          await fetchBookings();
+          toast.success("This booking is already paid");
+          return;
+        }
+
         throw new Error(
           responseData.message || "Failed to start payment"
         );
