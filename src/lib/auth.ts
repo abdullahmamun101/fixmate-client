@@ -27,6 +27,12 @@ const db = client.db(process.env.DB_NAME);
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+  trustedOrigins: [
+    "https://fixmate-client-sepia.vercel.app",
+    ...(process.env.BETTER_AUTH_TRUSTED_ORIGIN
+      ? [process.env.BETTER_AUTH_TRUSTED_ORIGIN]
+      : []),
+  ],
 
   emailAndPassword: {
     enabled: true,

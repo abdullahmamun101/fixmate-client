@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
@@ -99,6 +99,7 @@ export default function AuthSplitCard({
 }: AuthSplitCardProps) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Sign In state
   const [signInEmail, setSignInEmail] = useState("");
@@ -136,7 +137,9 @@ export default function AuthSplitCard({
       const authRole = (data?.user as { role?: string } | undefined)?.role;
 
       toast.success("Signed in successfully");
-      router.push(dashboardFor(authRole));
+      const returnTo = searchParams.get("returnTo");
+      const safeReturnTo = returnTo?.startsWith("/") ? returnTo : null;
+      router.push(safeReturnTo || dashboardFor(authRole));
       router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");

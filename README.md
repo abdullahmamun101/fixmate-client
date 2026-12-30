@@ -96,3 +96,14 @@ Vercel (Frontend)
 Render (Backend)
 
 MongoDB Atlas (Database)
+
+Environment Variables
+
+Create `.env.local` with:
+
+```env
+NEXT_PUBLIC_API_URL=https://fixmate-server-4if8.onrender.com
+NEXT_PUBLIC_BETTER_AUTH_URL=https://fixmate-client-sepia.vercel.app
+```
+
+Never commit `.env.local` or any secret values.

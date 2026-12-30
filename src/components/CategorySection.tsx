@@ -17,7 +17,7 @@ import {
 
 const categories = [
   {
-    name: "Mobile & Tablet",
+    name: "Electrical",
     description: "Screen, battery and software repairs",
     icon: Smartphone,
     chips: ["Screen", "Battery", "Software"],
@@ -25,7 +25,7 @@ const categories = [
     tilt: "-rotate-3",
   },
   {
-    name: "Laptop & Computer",
+    name: "Carpentry",
     description: "Hardware and performance solutions",
     icon: Laptop,
     chips: ["Upgrade", "Cleaning", "Windows"],
@@ -41,7 +41,7 @@ const categories = [
     tilt: "-rotate-1",
   },
   {
-    name: "Refrigerator",
+    name: "Appliance Repair",
     description: "Cooling and appliance maintenance",
     icon: Refrigerator,
     chips: ["Cooling", "Compressor", "Leak"],
@@ -49,7 +49,7 @@ const categories = [
     tilt: "rotate-3",
   },
   {
-    name: "TV & Display",
+    name: "Cleaning",
     description: "Screen and display repair services",
     icon: Tv,
     chips: ["Display", "Sound", "Smart TV"],
@@ -57,7 +57,7 @@ const categories = [
     tilt: "-rotate-2",
   },
   {
-    name: "Washing Machine",
+    name: "Painting",
     description: "Professional appliance repair",
     icon: WashingMachine,
     chips: ["Drum", "Motor", "Drain"],
@@ -196,7 +196,7 @@ export default function CategorySection() {
               className="flex w-[78vw] max-w-[300px] shrink-0 snap-center sm:w-[300px] lg:w-[320px]"
             >
               <Link
-                href="/services"
+                href={`/services?category=${encodeURIComponent(category.name)}`}
                 draggable={false}
                 className="group flex w-full"
               >

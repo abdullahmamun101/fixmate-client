@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import {
   LayoutDashboard,
   User,
@@ -23,9 +24,33 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
   const role = (session?.user as { role?: string } | undefined)?.role;
+
+  useEffect(() => {
+    if (!isPending && !session) {
+      router.replace(`/sign-in?returnTo=${encodeURIComponent(pathname)}`);
+      return;
+    }
+
+    if (!session || !role) return;
+
+    const roleRoutes = [
+      { prefix: "/dashboard/admin", role: "admin", destination: "/dashboard/admin" },
+      { prefix: "/dashboard/technician", role: "technician", destination: "/dashboard/technician" },
+      { prefix: "/dashboard/customer", role: "customer", destination: "/dashboard/customer" },
+    ];
+
+    const matchedRoute = roleRoutes.find((route) =>
+      pathname.startsWith(route.prefix)
+    );
+
+    if (matchedRoute && matchedRoute.role !== role) {
+      router.replace(matchedRoute.destination);
+    }
+  }, [isPending, pathname, role, router, session]);
 
   const customerLinks = [
     { name: "Dashboard", href: "/dashboard/customer", icon: LayoutDashboard },
@@ -67,18 +92,21 @@ export default function DashboardLayout({
 
   if (!session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-8 text-center text-foreground">
-        <div className="max-w-md rounded-[24px] border border-border bg-card p-8 shadow-sm">
-          <p className="text-sm text-muted-foreground">
-            Please sign in to access your dashboard.
-          </p>
-          <Link
-            href="/sign-in"
-            className="mt-4 inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-brand-foreground transition hover:bg-brand/90"
-          >
-            Sign In
-          </Link>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-background p-8 text-foreground">
+        Redirecting to sign in...
+      </div>
+    );
+  }
+
+  const restrictedRoute =
+    (pathname.startsWith("/dashboard/admin") && role !== "admin") ||
+    (pathname.startsWith("/dashboard/technician") && role !== "technician") ||
+    (pathname.startsWith("/dashboard/customer") && role !== "customer");
+
+  if (restrictedRoute) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-8 text-foreground">
+        Redirecting to your dashboard...
       </div>
     );
   }

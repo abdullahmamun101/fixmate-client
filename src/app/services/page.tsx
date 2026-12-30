@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   SlidersHorizontal,
@@ -26,16 +27,44 @@ interface Service {
 }
 
 export default function ServicesPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [sort, setSort] = useState("default");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [category, setCategory] = useState(
+    () => searchParams.get("category") || "All"
+  );
+  const [sort, setSort] = useState(() => searchParams.get("sort") || "default");
+
+  const updateFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (!value || value === "All" || value === "default") {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
 
   useEffect(() => {
     const loadServices = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/services`);
+        setLoading(true);
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (category !== "All") params.set("category", category);
+        if (sort !== "default") {
+          params.set("sort", sort === "low" ? "price-asc" : "price-desc");
+        }
+
+        const query = params.toString();
+        const response = await fetch(
+          `${API_URL}/api/services${query ? `?${query}` : ""}`
+        );
 
         if (!response.ok) {
           throw new Error("Failed to load services");
@@ -56,7 +85,7 @@ export default function ServicesPage() {
     };
 
     loadServices();
-  }, []);
+  }, [category, search, sort]);
 
   const categories = [
     "All",
@@ -65,31 +94,7 @@ export default function ServicesPage() {
     ),
   ];
 
-  const filteredServices = services
-    .filter(
-      (service) =>
-        service.approvalStatus === "approved" &&
-        service.isAvailable === true
-    )
-    .filter((service) => {
-      const searchTerm = search.toLowerCase();
-
-      const matchesCategory =
-        category === "All" || service.category === category;
-
-      const matchesSearch =
-        service.title?.toLowerCase().includes(searchTerm) ||
-        service.category?.toLowerCase().includes(searchTerm) ||
-        service.description?.toLowerCase().includes(searchTerm) ||
-        service.serviceArea?.toLowerCase().includes(searchTerm);
-
-      return matchesCategory && matchesSearch;
-    })
-    .sort((a, b) => {
-      if (sort === "low") return a.basePrice - b.basePrice;
-      if (sort === "high") return b.basePrice - a.basePrice;
-      return 0;
-    });
+  const filteredServices = services;
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -176,7 +181,10 @@ export default function ServicesPage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                updateFilter("search", e.target.value);
+              }}
               placeholder="Search services..."
               className="w-full rounded-xl border border-border bg-card py-3 pl-12 pr-4 text-foreground placeholder:text-muted-foreground outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
@@ -188,7 +196,10 @@ export default function ServicesPage() {
 
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => {
+                  setCategory(e.target.value);
+                  updateFilter("category", e.target.value);
+                }}
                 className="w-full rounded-xl border border-border bg-card px-4 py-3 text-foreground outline-none transition focus:border-brand sm:w-auto"
               >
                 {categories.map((item) => (
@@ -201,7 +212,10 @@ export default function ServicesPage() {
 
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => {
+                setSort(e.target.value);
+                updateFilter("sort", e.target.value);
+              }}
               className="rounded-xl border border-border bg-card px-4 py-3 text-foreground outline-none transition focus:border-brand"
             >
               <option value="default">Sort: Default</option>
